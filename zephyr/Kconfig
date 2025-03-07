@@ -1,0 +1,5 @@
+
+config OPENBMC_SAFECLIB
+    bool "openbmc safec lib"
+    default n
+    
