@@ -39,12 +39,13 @@ require_clean_work_tree () {
 	fi
 }
 
-if test -n "`which git`"; then
-    if test -z "$1" || test "$1" != "-f"; then
-	require_clean_work_tree "WARNING" "Please commit them or use the '-f' option"
-    fi
-    git clean -dx --force --quiet
-else
-    make clean distclean
-fi
+# if test -n "`which git`"; then
+#     if test -z "$1" || test "$1" != "-f"; then
+# 	require_clean_work_tree "WARNING" "Please commit them or use the '-f' option"
+#     fi
+#     git clean -dx --force --quiet
+# else
+#     make clean distclean
+# fi
+make clean distclean
 autoreconf -Wall --install
