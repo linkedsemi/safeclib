@@ -6,7 +6,7 @@ if(CONFIG_OPENBMC_SAFECLIB)
     file(MAKE_DIRECTORY ${SAFECLIB_INSTALL_DIR}/include/libsafec)
 
     add_custom_command(
-        OUTPUT ${SAFECLIB_BUILD_DIR}/Makefile
+        OUTPUT ${SAFECLIB_BUILD_DIR}/Makefile ${SAFECLIB_INSTALL_DIR}
         COMMAND ${CMAKE_COMMAND} -E make_directory ${SAFECLIB_BUILD_DIR}
         COMMAND ${CMAKE_COMMAND} -E make_directory ${SAFECLIB_INSTALL_DIR}
         COMMAND cd ${SAFECLIB_SRC_DIR} && ./build-aux/autogen.sh
@@ -21,29 +21,14 @@ if(CONFIG_OPENBMC_SAFECLIB)
         DEPENDS ${SAFECLIB_SRC_DIR}/build-aux/autogen.sh
     )
 
-    add_custom_command(
-        OUTPUT ${SAFECLIB_INSTALL_DIR}/lib/libsafec-3.6.0.a
-        COMMAND make -j 10
-        WORKING_DIRECTORY ${SAFECLIB_BUILD_DIR}
-        DEPENDS ${SAFECLIB_BUILD_DIR}/Makefile
-    )
-
-    add_custom_command(
-        OUTPUT ${SAFECLIB_INSTALL_DIR}
-        COMMAND make install
-        WORKING_DIRECTORY ${SAFECLIB_BUILD_DIR}
-        DEPENDS ${SAFECLIB_INSTALL_DIR}/lib/libsafec-3.6.0.a
-    )
-
     add_custom_target(
         safeclib ALL
         DEPENDS ${SAFECLIB_INSTALL_DIR}
     )
 
-    zephyr_library_import(libsafec
-        ${SAFECLIB_INSTALL_DIR}/lib/libsafec-3.6.0.a
-        )
+    zephyr_library_named(libsafec)
 
-    target_include_directories(libsafec INTERFACE ${SAFECLIB_INSTALL_DIR}/include/libsafec)
-
+    zephyr_export_include_directories(${ZEPHYR_CURRENT_MODULE_DIR}/include
+                                      ${SAFECLIB_BUILD_DIR}/include
+                                      )
 endif()
