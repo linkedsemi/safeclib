@@ -27,6 +27,24 @@ if(CONFIG_OPENBMC_SAFECLIB)
     )
 
     zephyr_library_named(libsafec)
+    zephyr_library_add_dependencies(safeclib)
+
+    zephyr_library_sources(
+        ${ZEPHYR_CURRENT_MODULE_DIR}/src/str/strcpy_s.c
+        ${ZEPHYR_CURRENT_MODULE_DIR}/src/extstr/strcmp_s.c
+        ${ZEPHYR_CURRENT_MODULE_DIR}/src/str/vsprintf_s.c
+        ${ZEPHYR_CURRENT_MODULE_DIR}/src/str/vsnprintf_s.c
+        ${ZEPHYR_CURRENT_MODULE_DIR}/src/str/strnlen_s.c
+        ${ZEPHYR_CURRENT_MODULE_DIR}/src/str/strtok_s.c
+        ${ZEPHYR_CURRENT_MODULE_DIR}/src/extstr/strstr_s.c
+        ${ZEPHYR_CURRENT_MODULE_DIR}/src/str/strcat_s.c
+        ${ZEPHYR_CURRENT_MODULE_DIR}/src/str/safe_str_constraint.c
+        ${ZEPHYR_CURRENT_MODULE_DIR}/src/ignore_handler_s.c
+    )
+    zephyr_library_include_directories(
+        ${ZEPHYR_CURRENT_MODULE_DIR}/src
+        ${SAFECLIB_BUILD_DIR}
+        )
 
     zephyr_export_include_directories(${ZEPHYR_CURRENT_MODULE_DIR}/include
                                       ${SAFECLIB_BUILD_DIR}/include
