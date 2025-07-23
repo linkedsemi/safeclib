@@ -5,6 +5,12 @@ if(CONFIG_OPENBMC_SAFECLIB)
     set(SAFECLIB_INSTALL_DIR "${CMAKE_BINARY_DIR}/safeclib-install")
     file(MAKE_DIRECTORY ${SAFECLIB_INSTALL_DIR}/include/libsafec)
 
+    if(YOCTO_DEPENDENCY)
+    set(TOOLCHAIN_PREFIX "${EXTERNAL_TOOLCHAIN}/bin/riscv64-unknown-elf-")
+    else()
+    set(TOOLCHAIN_PREFIX $ENV{CROSS_COMPILE})
+    endif()
+
     add_custom_command(
         OUTPUT ${SAFECLIB_BUILD_DIR}/Makefile ${SAFECLIB_INSTALL_DIR}
         COMMAND ${CMAKE_COMMAND} -E make_directory ${SAFECLIB_BUILD_DIR}
@@ -12,9 +18,9 @@ if(CONFIG_OPENBMC_SAFECLIB)
         COMMAND cd ${SAFECLIB_SRC_DIR} && ./build-aux/autogen.sh
         COMMAND
             cd ${SAFECLIB_BUILD_DIR} &&
-            env CC=$ENV{CROSS_COMPILE}gcc
-            AR=$ENV{CROSS_COMPILE}ar
-            RANLIB=$ENV{CROSS_COMPILE}ranlib
+            env CC=${TOOLCHAIN_PREFIX}gcc
+            AR=${TOOLCHAIN_PREFIX}ar
+            RANLIB=${TOOLCHAIN_PREFIX}ranlib
             CFLAGS=-march=rv32imafdc_xtheade\ -mabi=ilp32d\ -Wno-error=dangling-pointer
             ${SAFECLIB_SRC_DIR}/configure --host=riscv64-unknown-elf --prefix=${SAFECLIB_INSTALL_DIR} --enable-static
         WORKING_DIRECTORY ${SAFECLIB_BUILD_DIR}
