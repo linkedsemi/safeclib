@@ -1,39 +1,5 @@
 if(CONFIG_OPENBMC_SAFECLIB)
-
-    set(SAFECLIB_SRC_DIR ${ZEPHYR_CURRENT_MODULE_DIR})
-    set(SAFECLIB_BUILD_DIR "${CMAKE_BINARY_DIR}/safeclib-build")
-    set(SAFECLIB_INSTALL_DIR "${CMAKE_BINARY_DIR}/safeclib-install")
-    file(MAKE_DIRECTORY ${SAFECLIB_INSTALL_DIR}/include/libsafec)
-
-    if(YOCTO_DEPENDENCY)
-    set(TOOLCHAIN_PREFIX "${EXTERNAL_TOOLCHAIN}/bin/riscv64-unknown-elf-")
-    else()
-    set(TOOLCHAIN_PREFIX $ENV{CROSS_COMPILE})
-    endif()
-
-    add_custom_command(
-        OUTPUT ${SAFECLIB_BUILD_DIR}/Makefile ${SAFECLIB_INSTALL_DIR}
-        COMMAND ${CMAKE_COMMAND} -E make_directory ${SAFECLIB_BUILD_DIR}
-        COMMAND ${CMAKE_COMMAND} -E make_directory ${SAFECLIB_INSTALL_DIR}
-        COMMAND cd ${SAFECLIB_SRC_DIR} && ./build-aux/autogen.sh
-        COMMAND
-            cd ${SAFECLIB_BUILD_DIR} &&
-            env CC=${TOOLCHAIN_PREFIX}gcc
-            AR=${TOOLCHAIN_PREFIX}ar
-            RANLIB=${TOOLCHAIN_PREFIX}ranlib
-            CFLAGS=-march=rv32imafdc_xtheade\ -mabi=ilp32d\ -Wno-error=dangling-pointer
-            ${SAFECLIB_SRC_DIR}/configure --host=riscv64-unknown-elf --prefix=${SAFECLIB_INSTALL_DIR} --enable-static
-        WORKING_DIRECTORY ${SAFECLIB_BUILD_DIR}
-        DEPENDS ${SAFECLIB_SRC_DIR}/build-aux/autogen.sh
-    )
-
-    add_custom_target(
-        safeclib ALL
-        DEPENDS ${SAFECLIB_INSTALL_DIR}
-    )
-
     zephyr_library_named(libsafec)
-    zephyr_library_add_dependencies(safeclib)
 
     zephyr_library_sources(
         # 内存相关函数
@@ -77,10 +43,7 @@ if(CONFIG_OPENBMC_SAFECLIB)
     )
     zephyr_library_include_directories(
         ${ZEPHYR_CURRENT_MODULE_DIR}/src
-        ${SAFECLIB_BUILD_DIR}
         )
 
-    zephyr_export_include_directories(${ZEPHYR_CURRENT_MODULE_DIR}/include
-                                      ${SAFECLIB_BUILD_DIR}/include
-                                      )
+    target_include_directories(zephyr_interface INTERFACE ${ZEPHYR_CURRENT_MODULE_DIR}/include)
 endif()
